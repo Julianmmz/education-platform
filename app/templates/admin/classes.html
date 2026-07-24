@@ -1,0 +1,47 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Clases — Comisión #{{ commission.commission_number }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.commissions', cid=commission.course_id) }}">{{ commission.course.title }}</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>Clases</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Clases — Comisión #{{ commission.commission_number }}</h1>
+    <p>{{ sessions | length }} clases registradas · {{ commission.course.title }}</p>
+  </div>
+  <a href="{{ url_for('admin.class_form', cmid=commission.id) }}" class="btn btn-primary btn-sm">+ Nueva clase</a>
+</div>
+
+<div class="panel-card">
+  <table class="panel-table">
+    <thead>
+      <tr><th>#</th><th>Fecha</th><th>Video</th><th>Resumen IA</th><th>Duración</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td><strong>Clase {{ s.class_number }}</strong></td>
+        <td>{{ s.date.strftime('%d/%m/%Y') if s.date else '—' }}</td>
+        <td>
+          {% if s.video_url %}
+            <a href="{{ s.video_url }}" target="_blank" class="link-sm">Ver video</a>
+          {% else %}
+            <span class="chip chip-gray">Sin video</span>
+          {% endif %}
+        </td>
+        <td>{% if s.ai_summary %}<span class="chip chip-green">Disponible</span>{% else %}<span class="chip chip-gray">Sin resumen</span>{% endif %}</td>
+        <td>{% if s.duration_seconds %}{{ '%d:%02d' % (s.duration_seconds // 3600, (s.duration_seconds % 3600) // 60) }}h{% else %}—{% endif %}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <a href="{{ url_for('admin.class_form', csid=s.id) }}" class="btn btn-outline btn-sm">Editar</a>
+            <form method="POST" action="{{ url_for('admin.delete_class', csid=s.id) }}"
+                  onsubmit="return confirm('¿Eliminar esta clase?')">
+              <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

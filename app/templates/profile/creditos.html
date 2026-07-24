@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}IT Créditos — EduPlatform{% endblock %}
+
+{% block breadcrumb %}<span>IT Créditos</span>{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">IT Créditos</h1>
+      <p class="page-subtitle">Ganás créditos por participar, completar y calificar contenido</p>
+    </div>
+  </div>
+
+  <div class="credits-hero">
+    <div class="credits-total">
+      <span class="credits-number">340</span>
+      <span class="credits-label">créditos disponibles</span>
+    </div>
+    <div class="credits-level">
+      <span class="level-badge">Nivel 3 — Aprendiz</span>
+      <div class="level-bar">
+        <div class="level-bar-fill" style="width: 68%"></div>
+      </div>
+      <span class="level-next">160 créditos para Nivel 4</span>
+    </div>
+  </div>
+
+  <div class="credits-history">
+    <h2>Historial reciente</h2>
+    <div class="history-list">
+      {% for item in [
+        ('+10', 'Clase asistida', 'Clase 28 — Full Stack AI', 'green'),
+        ('+5',  'Material leído', 'Módulo 6 — Introducción', 'green'),
+        ('+5',  'Material leído', 'Módulo 5 — APIs REST', 'green'),
+        ('+10', 'Clase asistida', 'Clase 27 — Full Stack AI', 'green'),
+        ('+20', 'Módulo completado', 'Módulo 5 finalizado', 'blue'),
+        ('-0',  'Clase ausentada', 'Clase 15 — Full Stack AI', 'gray'),
+      ] %}
+      <div class="history-item">
+        <div class="history-icon color-{{ item[3] }}">
+          {% if item[3] == 'green' %}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          {% elif item[3] == 'blue' %}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          {% else %}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          {% endif %}
+        </div>
+        <div class="history-text">
+          <span class="history-action">{{ item[1] }}</span>
+          <span class="history-detail">{{ item[2] }}</span>
+        </div>
+        <span class="history-amount color-{{ item[3] }}">{{ item[0] }} pts</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="credits-ways">
+    <h2>Cómo ganar créditos</h2>
+    <div class="ways-grid">
+      {% for way in [
+        ('Asistir a clases', '+10 por clase', 'blue'),
+        ('Leer material', '+5 por ítem', 'green'),
+        ('Calificar contenido', '+2 por calificación', 'purple'),
+        ('Completar módulo', '+20 por módulo', 'orange'),
+        ('Aprobar curso', '+100 al finalizar', 'yellow'),
+      ] %}
+      <div class="way-card">
+        <span class="way-points color-{{ way[2] }}">{{ way[1] }}</span>
+        <span class="way-action">{{ way[0] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'assistant/base_assistant.html' %}
+{% block title %}Clases — Comisión #{{ commission.commission_number }}{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Comisión #{{ commission.commission_number }}</h1>
+    <p>{{ commission.course.title }} · {{ sessions | length }} clases</p>
+  </div>
+  <a href="{{ url_for('assistant.class_form', cmid=commission.id) }}" class="btn btn-primary btn-sm">+ Nueva clase</a>
+</div>
+
+<div class="panel-card">
+  <table class="panel-table">
+    <thead><tr><th>#</th><th>Fecha</th><th>Video</th><th>Resumen IA</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td><strong>Clase {{ s.class_number }}</strong></td>
+        <td>{{ s.date.strftime('%d/%m/%Y') if s.date else '—' }}</td>
+        <td>
+          {% if s.video_url %}<a href="{{ s.video_url }}" target="_blank" class="link-sm">Ver video</a>
+          {% else %}<span class="chip chip-warn">Sin video</span>{% endif %}
+        </td>
+        <td>
+          {% if s.ai_summary %}<span class="chip chip-green">Disponible</span>
+          {% else %}<span class="chip chip-gray">Falta resumen</span>{% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('assistant.class_form', csid=s.id) }}" class="btn btn-outline btn-sm">Editar</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

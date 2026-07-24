@@ -1,0 +1,83 @@
+{% extends 'teacher/base_teacher.html' %}
+{% set commission_id = commission.id %}
+{% block title %}Progreso — {{ commission.course.title }}{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Progreso de alumnos</h1>
+    <p>{{ commission.course.title }} · Comisión #{{ commission.commission_number }}</p>
+  </div>
+  <a href="{{ url_for('teacher.attendance', cmid=commission.id) }}" class="btn btn-outline btn-sm">Ver asistencias →</a>
+</div>
+
+{% if not all_items %}
+<div class="empty-state">
+  <p>No hay contenido cargado en este curso todavía.</p>
+</div>
+{% elif not enrollments %}
+<div class="empty-state">
+  <p>No hay alumnos inscriptos en esta comisión.</p>
+</div>
+{% else %}
+<div class="panel-card progress-matrix-wrapper">
+  <div class="progress-matrix-scroll">
+    <table class="progress-matrix">
+      <thead>
+        <tr>
+          <th class="pm-student-col">Alumno</th>
+          {% for row in all_items %}
+          <th class="pm-item-col" title="{{ row.item.title }}">
+            <div class="pm-item-label">
+              <span class="pm-mod">M{{ row.module }}</span>
+              {{ row.item.title | truncate(18, True, '…') }}
+            </div>
+          </th>
+          {% endfor %}
+          <th class="pm-total-col">Leídos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in enrollments %}
+        {% set student_prog = progress_records.get(e.id, {}) %}
+        <tr>
+          <td class="pm-student-name">
+            <div class="avatar" style="width:26px;height:26px;font-size:.72rem;display:inline-flex;flex-shrink:0">{{ e.student.name[0] }}</div>
+            {{ e.student.name }}
+          </td>
+          {% for row in all_items %}
+          {% set rec = student_prog.get(row.item.id) %}
+          <td class="pm-cell {% if rec and rec.read %}pm-read{% endif %}"
+              title="{{ row.item.title }}{% if rec and rec.read %} ✓ leído{% endif %}{% if rec and rec.rating %} · ★{{ rec.rating }}{% endif %}">
+            {% if rec and rec.read %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            {% elif rec %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2">
+                <circle cx="12" cy="12" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>
+              </svg>
+            {% else %}
+              <span style="color:#e2e8f0">—</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td class="pm-total">
+            {% set total = student_totals.get(e.id, 0) %}
+            <strong>{{ total }}/{{ total_items }}</strong>
+            <div class="pm-bar"><div class="pm-bar-fill" style="width:{{ (total / total_items * 100) | round }}%"></div></div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel-card" style="margin-top:1rem;padding:.75rem 1.25rem;display:flex;gap:1.5rem;align-items:center;font-size:.85rem">
+  <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="vertical-align:middle;margin-right:4px"><polyline points="20 6 9 17 4 12"/></svg>Leído</span>
+  <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="vertical-align:middle;margin-right:4px"><circle cx="12" cy="12" r="1"/></svg>Abierto sin marcar</span>
+  <span style="color:#e2e8f0">—</span> <span>Sin actividad</span>
+</div>
+{% endif %}
+{% endblock %}

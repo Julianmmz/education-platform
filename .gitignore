@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+
+# Flask
+instance/
+.flaskenv
+flask_out.txt
+flask_err.txt
+
+# Demo database (regenerate with `python seed.py`)
+eduplatform.db
+
+# Env / secrets
+.env
+.venv/
+venv/
+
+# Editor
+.vscode/
+.idea/

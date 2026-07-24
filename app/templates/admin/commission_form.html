@@ -1,0 +1,67 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'Editar' if commission else 'Nueva' }} Comisión — Admin{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.commissions', cid=course.id) }}">{{ course.title }}</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>Comisión</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <h1>{{ 'Editar comisión' if commission else 'Nueva comisión' }} — {{ course.title }}</h1>
+</div>
+<div class="panel-card" style="max-width:680px">
+  <form method="POST" class="panel-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>N° de comisión *</label>
+        <input type="number" name="commission_number" value="{{ commission.commission_number if commission else '' }}" required>
+      </div>
+      <div class="form-group">
+        <label>Docente</label>
+        <select name="teacher_id">
+          <option value="">— Sin asignar —</option>
+          {% for t in teachers %}
+          <option value="{{ t.id }}" {% if commission and commission.teacher_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fecha de inicio</label>
+        <input type="date" name="start_date" value="{{ commission.start_date.strftime('%Y-%m-%d') if commission and commission.start_date else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Fecha de fin</label>
+        <input type="date" name="end_date" value="{{ commission.end_date.strftime('%Y-%m-%d') if commission and commission.end_date else '' }}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Horario (ej: 19:00 a 21:30 horas)</label>
+        <input type="text" name="schedule_time" value="{{ commission.schedule_time if commission else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Días (ej: Miércoles y Viernes)</label>
+        <input type="text" name="schedule_days" value="{{ commission.schedule_days if commission else '' }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>URL del repositorio GitHub</label>
+      <input type="url" name="repo_url" placeholder="https://github.com/usuario/repo"
+             value="{{ commission.repo_url if commission else '' }}">
+    </div>
+    <div class="form-group">
+      <label>URL de Discord</label>
+      <input type="url" name="discord_url" placeholder="https://discord.gg/..."
+             value="{{ commission.discord_url if commission else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Próxima clase (fecha y hora)</label>
+      <input type="datetime-local" name="next_class_at"
+             value="{{ commission.next_class_at.strftime('%Y-%m-%dT%H:%M') if commission and commission.next_class_at else '' }}">
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar comisión</button>
+      <a href="{{ url_for('admin.commissions', cid=course.id) }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

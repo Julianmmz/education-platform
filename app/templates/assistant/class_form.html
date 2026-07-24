@@ -1,0 +1,50 @@
+{% extends 'assistant/base_assistant.html' %}
+{% block title %}{{ 'Editar' if session else 'Nueva' }} Clase{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <h1>{{ 'Editar clase ' + (session.class_number | string) if session else 'Nueva clase' }}</h1>
+  <p>{{ commission.course.title }} · Comisión #{{ commission.commission_number }}</p>
+</div>
+
+<div class="panel-card" style="max-width:680px">
+  <form method="POST" class="panel-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" name="date" value="{{ session.date.strftime('%Y-%m-%d') if session and session.date else '' }}" required>
+      </div>
+      <div class="form-group">
+        <label>Duración (minutos)</label>
+        <input type="number" name="duration_minutes" placeholder="130"
+               value="{{ (session.duration_seconds // 60) if session and session.duration_seconds else '' }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>URL del video grabado *</label>
+      <input type="url" name="video_url" placeholder="https://drive.google.com/..." required
+             value="{{ session.video_url if session else '' }}">
+      <small>YouTube, Google Drive, Vimeo, etc.</small>
+    </div>
+    <div class="form-group">
+      <label>Repo GitHub de la clase (opcional)</label>
+      <input type="url" name="repo_url" placeholder="https://github.com/..."
+             value="{{ session.repo_url if session else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Resumen IA de la clase</label>
+      <textarea name="ai_summary" rows="5"
+                placeholder="Pegá el resumen generado por IA o escribí un resumen manual...">{{ session.ai_summary if session else '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Próximos pasos / tarea</label>
+      <textarea name="next_steps" rows="3"
+                placeholder="Qué deben hacer los alumnos antes de la próxima clase...">{{ session.next_steps if session else '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar clase</button>
+      <a href="{{ url_for('assistant.commission_classes', cmid=commission.id) }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

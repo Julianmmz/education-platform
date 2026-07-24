@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Mis Roles — EduPlatform{% endblock %}
+
+{% block breadcrumb %}
+<span>Roles</span>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mis Roles</h1>
+      <p class="page-subtitle">Tu nivel y reputación dentro de la plataforma</p>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="role-card role-card-active">
+      <div class="role-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="role-info">
+        <h3>Estudiante Activo</h3>
+        <p>Acceso completo a cursos inscriptos</p>
+      </div>
+      <span class="role-status active">Activo</span>
+    </div>
+
+    <div class="role-card role-card-locked">
+      <div class="role-badge locked">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="8" r="7"/>
+          <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+        </svg>
+      </div>
+      <div class="role-info">
+        <h3>Alumni</h3>
+        <p>Disponible al completar tu primer curso</p>
+      </div>
+      <span class="role-status locked">Bloqueado</span>
+    </div>
+
+    <div class="role-card role-card-locked">
+      <div class="role-badge locked">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <div class="role-info">
+        <h3>Mentor</h3>
+        <p>Para egresados destacados con 3+ cursos aprobados</p>
+      </div>
+      <span class="role-status locked">Bloqueado</span>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <h2>Progreso hacia Alumni</h2>
+    <div class="progress-card">
+      <div class="progress-steps">
+        <div class="progress-step done">
+          <div class="step-circle">1</div>
+          <span>Inscribite a un curso</span>
+        </div>
+        <div class="progress-step active">
+          <div class="step-circle">2</div>
+          <span>Completá el 100% del material</span>
+        </div>
+        <div class="progress-step">
+          <div class="step-circle">3</div>
+          <span>Aprobá la evaluación final</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

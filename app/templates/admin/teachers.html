@@ -1,0 +1,46 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Docentes — Admin{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.dashboard') }}">Admin</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>Docentes</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Docentes</h1>
+    <p>{{ teachers | length }} docentes registrados</p>
+  </div>
+  <a href="{{ url_for('admin.teacher_form') }}" class="btn btn-primary btn-sm">+ Nuevo docente</a>
+</div>
+
+<div class="panel-card">
+  <table class="panel-table">
+    <thead><tr><th>Nombre</th><th>Email</th><th>Usuario vinculado</th><th>Comisiones</th><th></th></tr></thead>
+    <tbody>
+      {% for t in teachers %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="width:32px;height:32px;font-size:.82rem;flex-shrink:0">{{ t.name[0] }}</div>
+            <div>
+              <strong>{{ t.name }}</strong>
+              {% if t.bio %}<br><span class="text-muted" style="font-size:.78rem">{{ t.bio[:60] }}...</span>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td class="text-muted">{{ t.email or '—' }}</td>
+        <td>
+          {% if t.user %}
+            <span class="chip chip-green">{{ t.user.email }}</span>
+          {% else %}
+            <span class="chip chip-gray">Sin vincular</span>
+          {% endif %}
+        </td>
+        <td>{{ t.commissions.count() if t.commissions is defined else '—' }}</td>
+        <td>
+          <a href="{{ url_for('admin.teacher_form', tid=t.id) }}" class="btn btn-outline btn-sm">Editar</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

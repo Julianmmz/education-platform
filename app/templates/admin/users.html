@@ -1,0 +1,54 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Usuarios — Admin{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.dashboard') }}">Admin</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>Usuarios</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Usuarios</h1>
+    <p>{{ users | length }} usuarios registrados</p>
+  </div>
+  <a href="{{ url_for('admin.new_user') }}" class="btn btn-primary btn-sm">+ Nuevo usuario</a>
+</div>
+
+<div class="panel-card">
+  <div class="panel-card-header">
+    <div class="filter-pills">
+      {% for r, label in [('','Todos'),('student','Estudiantes'),('teacher','Docentes'),('assistant','Asistentes'),('admin','Admins')] %}
+      <a href="{{ url_for('admin.users', role=r) }}"
+         class="pill {% if role_filter == r %}pill-active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <table class="panel-table">
+    <thead>
+      <tr><th>Nombre</th><th>Email</th><th>Rol actual</th><th>Alta</th><th>Cambiar rol</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="width:30px;height:30px;font-size:.8rem;flex-shrink:0">{{ u.name[0] }}</div>
+            <strong>{{ u.name }}</strong>
+          </div>
+        </td>
+        <td class="text-muted">{{ u.email }}</td>
+        <td><span class="role-chip role-{{ u.role }}">{{ u.role }}</span></td>
+        <td class="text-muted">{{ u.created_at.strftime('%d/%m/%Y') }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.change_role', user_id=u.id) }}" style="display:flex;gap:6px;align-items:center">
+            <select name="role" class="inline-select">
+              {% for r in ['student','teacher','assistant','admin'] %}
+              <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Guardar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

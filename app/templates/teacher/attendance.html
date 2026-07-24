@@ -1,0 +1,80 @@
+{% extends 'teacher/base_teacher.html' %}
+{% set commission_id = commission.id %}
+{% block title %}Asistencias — {{ commission.course.title }}{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Registro de asistencias</h1>
+    <p>{{ commission.course.title }} · Comisión #{{ commission.commission_number }}</p>
+  </div>
+  <a href="{{ url_for('teacher.progress', cmid=commission.id) }}" class="btn btn-outline btn-sm">Ver progreso →</a>
+</div>
+
+{% if not sessions %}
+<div class="empty-state"><p>No hay clases registradas todavía.</p></div>
+{% elif not enrollments %}
+<div class="empty-state"><p>No hay alumnos inscriptos.</p></div>
+{% else %}
+<div class="panel-card attendance-wrapper">
+  <div class="attendance-scroll">
+    <table class="attendance-table">
+      <thead>
+        <tr>
+          <th class="att-student-col">Alumno</th>
+          {% for s in sessions %}
+          <th class="att-class-col" title="Clase {{ s.class_number }}{% if s.date %} · {{ s.date.strftime('%d/%m') }}{% endif %}">
+            <div>
+              <span class="att-class-num">C{{ s.class_number }}</span>
+              {% if s.date %}<div class="att-date">{{ s.date.strftime('%d/%m') }}</div>{% endif %}
+            </div>
+          </th>
+          {% endfor %}
+          <th class="att-summary-col">Asistencia</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in enrollments %}
+        {% set att_row = att_records.get(e.student_id, {}) %}
+        {% set summ = student_att.get(e.student_id, {}) %}
+        <tr>
+          <td class="att-student-name">
+            <div class="avatar" style="width:26px;height:26px;font-size:.72rem;display:inline-flex;flex-shrink:0">{{ e.student.name[0] }}</div>
+            {{ e.student.name }}
+          </td>
+          {% for s in sessions %}
+          {% set status = att_row.get(s.id, '') %}
+          <td class="att-cell att-{{ status | lower }}">
+            {% if status == 'P' %}
+              <span class="att-badge att-present" title="Presente">P</span>
+            {% elif status == 'A' %}
+              <span class="att-badge att-absent" title="Ausente">A</span>
+            {% elif status == 'L' %}
+              <span class="att-badge att-late" title="Llega tarde">L</span>
+            {% else %}
+              <span class="att-badge att-none">—</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td class="att-summary">
+            <div class="att-pct-bar">
+              <div class="att-pct-fill {% if summ.pct >= 75 %}pct-good{% elif summ.pct >= 50 %}pct-warn{% else %}pct-bad{% endif %}"
+                   style="width:{{ summ.pct }}%"></div>
+            </div>
+            <span class="att-pct-label">{{ summ.present }}/{{ sessions | length }} ({{ summ.pct }}%)</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel-card" style="margin-top:1rem;padding:.75rem 1.25rem;display:flex;gap:1.5rem;align-items:center;font-size:.85rem;flex-wrap:wrap">
+  <span><span class="att-badge att-present" style="display:inline-flex">P</span> Presente</span>
+  <span><span class="att-badge att-absent" style="display:inline-flex">A</span> Ausente</span>
+  <span><span class="att-badge att-late" style="display:inline-flex">L</span> Llega tarde</span>
+  <span class="text-muted" style="margin-left:auto">Objetivo de asistencia: ≥75%</span>
+</div>
+{% endif %}
+{% endblock %}

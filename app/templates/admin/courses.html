@@ -1,0 +1,36 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Cursos — Admin{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.dashboard') }}">Admin</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>Cursos</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Cursos</h1>
+    <p>{{ courses | length }} cursos en total</p>
+  </div>
+  <a href="{{ url_for('admin.course_form') }}" class="btn btn-primary btn-sm">+ Nuevo curso</a>
+</div>
+
+<div class="panel-card">
+  <table class="panel-table">
+    <thead>
+      <tr><th>Título</th><th>Tipo</th><th>Comisiones</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td><strong>{{ c.title }}</strong><br><span class="text-muted" style="font-size:.78rem">{{ c.slug }}</span></td>
+        <td><span class="badge badge-type badge-{{ c.course_type | lower }}">{{ c.course_type }}</span></td>
+        <td>{{ c.commissions.count() }} comisiones</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a href="{{ url_for('admin.course_form', cid=c.id) }}" class="btn btn-outline btn-sm">Editar</a>
+            <a href="{{ url_for('admin.commissions', cid=c.id) }}" class="btn btn-outline btn-sm">Comisiones</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Comisiones — {{ course.title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.courses') }}">Cursos</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>{{ course.title }}</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>{{ course.title }}</h1>
+    <p>{{ commissions | length }} comisiones</p>
+  </div>
+  <a href="{{ url_for('admin.commission_form', cid=course.id) }}" class="btn btn-primary btn-sm">+ Nueva comisión</a>
+</div>
+
+<div class="panel-card">
+  <table class="panel-table">
+    <thead><tr><th>#Com.</th><th>Docente</th><th>Inicio</th><th>Fin</th><th>Repo / Discord</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for c in commissions %}
+      <tr>
+        <td><strong>#{{ c.commission_number }}</strong></td>
+        <td>{{ c.teacher.name if c.teacher else '—' }}</td>
+        <td>{{ c.start_date.strftime('%d/%m/%Y') if c.start_date else '—' }}</td>
+        <td>{{ c.end_date.strftime('%d/%m/%Y') if c.end_date else '—' }}</td>
+        <td>
+          {% if c.repo_url %}<span class="chip chip-green">GitHub</span>{% else %}<span class="chip chip-gray">Sin repo</span>{% endif %}
+          {% if c.discord_url %}<span class="chip chip-indigo">Discord</span>{% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a href="{{ url_for('admin.commission_form', cmid=c.id) }}" class="btn btn-outline btn-sm">Editar</a>
+            <a href="{{ url_for('admin.modules', cmid=c.id) }}" class="btn btn-outline btn-sm">Módulos</a>
+            <a href="{{ url_for('admin.classes', cmid=c.id) }}" class="btn btn-outline btn-sm">Clases</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

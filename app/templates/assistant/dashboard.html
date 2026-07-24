@@ -1,0 +1,48 @@
+{% extends 'assistant/base_assistant.html' %}
+{% block title %}Panel Asistente{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Gestión de clases</h1>
+    <p>Cargá videos y resúmenes de las clases grabadas</p>
+  </div>
+</div>
+
+<div class="commissions-grid">
+  {% for c in commissions %}
+  {% set s = stats[c.id] %}
+  <div class="commission-card">
+    <div class="commission-card-header">
+      <span class="com-num">#{{ c.commission_number }}</span>
+      <h3>{{ c.course.title }}</h3>
+    </div>
+    <div class="commission-card-body">
+      <div class="com-fact">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+        </svg>
+        {{ s.classes }} clases totales
+      </div>
+      <div class="com-fact {% if s.pending > 0 %}com-fact-warn{% endif %}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ s.pending }} sin video
+      </div>
+      <div class="com-fact">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        {{ s.enrolled }} alumnos
+      </div>
+    </div>
+    <div class="commission-card-actions">
+      <a href="{{ url_for('assistant.commission_classes', cmid=c.id) }}" class="btn btn-primary btn-sm">Gestionar clases</a>
+      <a href="{{ url_for('assistant.class_form', cmid=c.id) }}" class="btn btn-outline btn-sm">+ Nueva clase</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

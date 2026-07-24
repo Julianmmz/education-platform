@@ -1,0 +1,84 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Módulos — Comisión #{{ commission.commission_number }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.commissions', cid=commission.course_id) }}">{{ commission.course.title }}</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>Módulos</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <div>
+    <h1>Módulos y contenido</h1>
+    <p>{{ commission.course.title }} — Comisión #{{ commission.commission_number }}</p>
+  </div>
+</div>
+
+{# Add module form #}
+<div class="panel-card" style="max-width:480px;margin-bottom:1.5rem">
+  <h3 style="margin:0 0 .75rem">Agregar módulo</h3>
+  <form method="POST" action="{{ url_for('admin.new_module', cmid=commission.id) }}" style="display:flex;gap:8px">
+    <input type="text" name="title" placeholder="Nombre del módulo" required style="flex:1">
+    <button type="submit" class="btn btn-primary btn-sm">+ Agregar</button>
+  </form>
+</div>
+
+{# Modules accordion #}
+{% for mod in modules %}
+<div class="panel-card mod-card">
+  <div class="mod-header">
+    <div>
+      <span class="mod-num">Módulo {{ mod.order }}</span>
+      <strong>{{ mod.title }}</strong>
+    </div>
+    <span class="text-muted" style="font-size:.85rem">{{ mod.sections.count() }} secciones</span>
+  </div>
+
+  {% for sec in mod.sections %}
+  <div class="sec-block">
+    <div class="sec-header">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      <strong>{{ sec.title }}</strong>
+      <span class="chip chip-gray" style="margin-left:auto;font-size:.72rem">{{ sec.items.count() }} ítems</span>
+    </div>
+
+    <table class="panel-table sec-table">
+      <thead><tr><th>Título</th><th>Tipo</th><th>URL</th><th></th></tr></thead>
+      <tbody>
+        {% for item in sec.items %}
+        <tr>
+          <td>{{ item.title }}</td>
+          <td><span class="badge badge-type">{{ item.item_type }}</span></td>
+          <td>{% if item.content_url %}<a href="{{ item.content_url }}" target="_blank" class="link-sm">Abrir →</a>{% else %}—{% endif %}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.delete_item', iid=item.id) }}"
+                  onsubmit="return confirm('¿Eliminar este ítem?')">
+              <input type="hidden" name="cmid" value="{{ commission.id }}">
+              <button type="submit" class="btn btn-danger btn-sm">✕</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {# Add content item #}
+    <form method="POST" action="{{ url_for('admin.new_content_item', sid=sec.id) }}" class="add-item-form">
+      <input type="hidden" name="cmid" value="{{ commission.id }}">
+      <input type="text" name="title" placeholder="Título del contenido" required>
+      <select name="item_type">
+        {% for t in ['pdf','video','link','code','text'] %}
+        <option value="{{ t }}">{{ t }}</option>
+        {% endfor %}
+      </select>
+      <input type="url" name="content_url" placeholder="URL (opcional)">
+      <button type="submit" class="btn btn-outline btn-sm">+ Agregar</button>
+    </form>
+  </div>
+  {% endfor %}
+
+  {# Add section #}
+  <form method="POST" action="{{ url_for('admin.new_section', mid=mod.id) }}" class="add-section-form">
+    <input type="hidden" name="cmid" value="{{ commission.id }}">
+    <input type="text" name="title" placeholder="Nueva sección..." required>
+    <button type="submit" class="btn btn-outline btn-sm">+ Sección</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}

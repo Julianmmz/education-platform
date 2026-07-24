@@ -1,0 +1,39 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'Editar' if teacher else 'Nuevo' }} Docente{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.teachers') }}">Docentes</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>{{ 'Editar' if teacher else 'Nuevo' }}</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <h1>{{ 'Editar docente' if teacher else 'Nuevo docente' }}</h1>
+</div>
+<div class="panel-card" style="max-width:580px">
+  <form method="POST" class="panel-form">
+    <div class="form-group">
+      <label>Nombre completo *</label>
+      <input type="text" name="name" value="{{ teacher.name if teacher else '' }}" required>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" value="{{ teacher.email if teacher else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Biografía</label>
+      <textarea name="bio" rows="3">{{ teacher.bio if teacher else '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Vincular con usuario (rol teacher)</label>
+      <select name="user_id">
+        <option value="">— Sin vincular —</option>
+        {% for u in teacher_users %}
+        <option value="{{ u.id }}" {% if teacher and teacher.user_id == u.id %}selected{% endif %}>{{ u.name }} ({{ u.email }})</option>
+        {% endfor %}
+      </select>
+      <small>Solo aparecen usuarios con rol "teacher"</small>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

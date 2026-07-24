@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Inscripción a cursos — EduPlatform{% endblock %}
+
+{% block breadcrumb %}<span>Inscripción a cursos</span>{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inscripción a cursos</h1>
+      <p class="page-subtitle">Explorá el catálogo y sumá nuevas habilidades</p>
+    </div>
+  </div>
+
+  <div class="catalog-filters">
+    <div class="filter-pills">
+      {% for t in ['Todos', 'Bootcamp', 'Curso', 'Carrera', 'e-learning'] %}
+      <button class="pill {% if loop.first %}pill-active{% endif %}">{{ t }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="catalog-grid">
+    {% for c in [
+      ('Python para Data Science', 'Bootcamp', '3 meses', 'Nicolás Torres', 'Aprendé pandas, numpy, matplotlib y machine learning desde cero.'),
+      ('React & Next.js Avanzado', 'Curso', '6 semanas', 'Laura Gómez', 'Domina el ecosistema React con hooks, context, y SSR con Next.js.'),
+      ('DevOps & Cloud AWS', 'Bootcamp', '4 meses', 'Martín Silva', 'Docker, Kubernetes, CI/CD y despliegue en AWS.'),
+      ('SQL & Bases de Datos', 'Curso', '4 semanas', 'Ana Rodríguez', 'Diseño, consultas avanzadas y optimización de bases de datos relacionales.'),
+      ('UX/UI Design', 'Carrera', '6 meses', 'Paula Mendez', 'Desde wireframes hasta prototipos interactivos con Figma.'),
+      ('Ciberseguridad Fundamentos', 'e-learning', 'A tu ritmo', 'Equipo EduPlatform', 'OWASP, seguridad en redes, y primeros pasos en pentesting.'),
+    ] %}
+    <div class="catalog-card">
+      <div class="catalog-card-header">
+        <span class="badge badge-type badge-{{ c[1] | lower }}">{{ c[1] }}</span>
+        <span class="catalog-duration">{{ c[2] }}</span>
+      </div>
+      <h3 class="catalog-title">{{ c[0] }}</h3>
+      <p class="catalog-desc">{{ c[4] }}</p>
+      <div class="catalog-teacher">
+        <div class="avatar" style="width:24px;height:24px;font-size:.7rem">{{ c[3][0] }}</div>
+        <span>{{ c[3] }}</span>
+      </div>
+      <button class="btn btn-outline btn-full" onclick="alert('Funcionalidad de inscripción próximamente')">Más información</button>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

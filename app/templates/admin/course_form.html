@@ -1,0 +1,33 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'Editar' if course else 'Nuevo' }} Curso — Admin{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin.courses') }}">Cursos</a> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg> <span>{{ 'Editar' if course else 'Nuevo' }}</span>{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-header">
+  <h1>{{ 'Editar curso' if course else 'Nuevo curso' }}</h1>
+</div>
+<div class="panel-card" style="max-width:600px">
+  <form method="POST" class="panel-form">
+    <div class="form-group">
+      <label>Título *</label>
+      <input type="text" name="title" value="{{ course.title if course else '' }}" required>
+    </div>
+    <div class="form-group">
+      <label>Tipo</label>
+      <select name="course_type">
+        {% for t in ['Bootcamp','Curso','Carrera','Simulador','e-learning'] %}
+        <option value="{{ t }}" {% if course and course.course_type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Descripción</label>
+      <textarea name="description" rows="3">{{ course.description if course else '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('admin.courses') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

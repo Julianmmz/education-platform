@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Mi panel de estudio — EduPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Mi panel de estudio</h1>
+    <p class="page-subtitle">Bienvenido, {{ current_user.name.split()[0] }}. Seguí aprendiendo.</p>
+  </div>
+</div>
+
+<div class="dashboard-controls">
+  <form method="GET" action="{{ url_for('courses.dashboard') }}" class="search-form" id="filterForm">
+    <div class="search-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" name="q" placeholder="Buscar curso..." value="{{ query }}" id="searchInput">
+      {% if query %}<button type="button" class="search-clear" id="clearSearch">✕</button>{% endif %}
+    </div>
+
+    <div class="filters-row">
+      <div class="filter-group">
+        <span class="filter-label">Tipo</span>
+        <div class="filter-pills">
+          {% for t in ['Bootcamp', 'Curso', 'Carrera', 'Simulador', 'e-learning'] %}
+          <button type="button"
+                  class="pill {% if active_type == t %}pill-active{% endif %}"
+                  data-filter="type" data-value="{{ t }}">{{ t }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Estado</span>
+        <div class="filter-pills">
+          {% for s, label in [('inscripto','Inscriptos'),('pendiente','Pendientes'),('terminado','Terminados'),('aprobado','Aprobados')] %}
+          <button type="button"
+                  class="pill {% if active_status == s %}pill-active{% endif %}"
+                  data-filter="status" data-value="{{ s }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <input type="hidden" name="type" id="typeFilter" value="{{ active_type }}">
+    <input type="hidden" name="status" id="statusFilter" value="{{ active_status }}">
+  </form>
+</div>
+
+<div class="courses-grid">
+  {% if enrollments %}
+    {% for enrollment in enrollments %}
+    {% set commission = enrollment.commission %}
+    {% set course = commission.course %}
+    <a href="{{ url_for('courses.course_detail', enrollment_id=enrollment.id) }}" class="course-card">
+      <div class="course-card-header">
+        <span class="badge badge-type badge-{{ course.course_type | lower }}">{{ course.course_type }}</span>
+        <span class="badge badge-status badge-{{ enrollment.status }}">
+          {% if enrollment.status == 'inscripto' %}Activo
+          {% elif enrollment.status == 'pendiente' %}Pendiente
+          {% elif enrollment.status == 'terminado' %}Terminado
+          {% elif enrollment.status == 'aprobado' %}Aprobado
+          {% endif %}
+        </span>
+      </div>
+
+      <h3 class="course-card-title">{{ course.title }}</h3>
+
+      <div class="course-card-meta">
+        <div class="meta-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Inicio: {{ commission.start_date.strftime('%d/%m/%Y') }}
+        </div>
+        <div class="meta-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+          {{ commission.teacher.name if commission.teacher else 'Sin asignar' }}
+        </div>
+        <div class="meta-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 12l2 2 4-4"/><path d="M21 12c0-4.97-4.03-9-9-9S3 7.03 3 12s4.03 9 9 9 9-4.03 9-9z"/>
+          </svg>
+          Comisión #{{ commission.commission_number }}
+        </div>
+      </div>
+
+      <div class="course-card-footer">
+        <span class="cta-link">Ver curso →</span>
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+    </svg>
+    <h3>No se encontraron cursos</h3>
+    <p>{% if query or active_type or active_status %}Probá con otros filtros{% else %}Aún no estás inscripto en ningún curso{% endif %}</p>
+    {% if query or active_type or active_status %}
+    <a href="{{ url_for('courses.dashboard') }}" class="btn btn-outline">Limpiar filtros</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById('filterForm');
+  const typeInput = document.getElementById('typeFilter');
+  const statusInput = document.getElementById('statusFilter');
+
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      const value = btn.dataset.value;
+      const input = filter === 'type' ? typeInput : statusInput;
+
+      if (input.value === value) {
+        input.value = '';
+        btn.classList.remove('pill-active');
+      } else {
+        document.querySelectorAll(`[data-filter="${filter}"]`).forEach(b => b.classList.remove('pill-active'));
+        input.value = value;
+        btn.classList.add('pill-active');
+      }
+      form.submit();
+    });
+  });
+
+  const clearBtn = document.getElementById('clearSearch');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      form.submit();
+    });
+  }
+
+  let searchTimeout;
+  document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => form.submit(), 500);
+  });
+</script>
+{% endblock %}
