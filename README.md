@@ -46,7 +46,7 @@ Generados por `seed.py`:
 | Admin | admin@eduplatform.com | admin1234 |
 | Asistente | asistente@eduplatform.com | assist1234 |
 | Docente | esteban@eduplatform.com | teacher1234 |
-| Estudiante | jmunoz@macroagro.com.ar | demo1234 |
+| Estudiante | estudiante@eduplatform.com | demo1234 |
 | Estudiante | mgarcia@gmail.com | demo1234 |
 | Estudiante | lperez@gmail.com | demo1234 |
 

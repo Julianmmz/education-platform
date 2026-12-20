@@ -22,7 +22,7 @@ with app.app_context():
     teacher_user.set_password('teacher1234')
     db.session.add(teacher_user)
 
-    student = User(name='Julian Munoz', email='jmunoz@macroagro.com.ar', role='student')
+    student = User(name='Estudiante Demo', email='estudiante@eduplatform.com', role='student')
     student.set_password('demo1234')
     db.session.add(student)
 
@@ -154,4 +154,4 @@ with app.app_context():
             db.session.add(Attendance(class_session_id=session.id, student_id=s_user.id, status=status))
 
     db.session.commit()
-    print('Seed completado. Usuario: jmunoz@macroagro.com.ar / demo1234')
+    print('Seed completado. Usuario: estudiante@eduplatform.com / demo1234')
